@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saavi's Food - POS & Sales Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+    rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-circle">
+             <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+               <path d="M6 3h12M6 8h12M6 13h3a4 4 0 0 0 0-8M6 13l8.5 8" />
+             </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SAAVI'S FOOD</h1>
+          <p class="brand-sub">Saavi's Food • Dosa & Dahi Vada Special</p>
+        </div>
+      </div>
+
+      <!-- Live Stats Panel -->
+      <div class="header-stats">
+        <div class="stat-bubble">
+          <span class="bubble-label">Today's Revenue</span>
+          <span class="bubble-val" id="header-revenue">₹0</span>
+        </div>
+        <div class="stat-bubble">
+          <span class="bubble-label">Orders Placed</span>
+          <span class="bubble-val" id="header-orders">0</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Date display -->
+        <div class="date-badge">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="current-date">June 22, 2026</span>
+        </div>
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+            fill="none">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
+            stroke-width="2" fill="none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="app-nav">
+      <button id="tab-pos" class="nav-tab active">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"
+          class="tab-icon">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        New Order (POS)
+      </button>
+      <button id="tab-status" class="nav-tab">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"
+          class="tab-icon">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        Order Tracker
+      </button>
+      <button id="tab-dashboard" class="nav-tab">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"
+          class="tab-icon">
+          <path d="M3 3v18h18"></path>
+          <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+        </svg>
+        Sales Dashboard
+      </button>
+    </nav>
+
+    <!-- Content Sections -->
+    <main class="app-main-content">
+
+      <!-- 1. POS Section -->
+      <section id="pos-section" class="app-section active">
+        <div class="pos-layout">
+
+          <!-- Menu Panel (Left/Center) -->
+          <div class="menu-panel">
+            <!-- Search & Filters -->
+            <div class="menu-control-bar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"
+                  class="search-icon">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="menu-search-input" placeholder="Search menu items (e.g. Masala Dosa)..." />
+                <button id="search-clear-btn" class="search-clear-btn hidden">&times;</button>
+              </div>
+
+              <div class="filter-tabs" id="menu-categories">
+                <button class="filter-btn active" data-category="all">All Items</button>
+                <button class="filter-btn" data-category="idli-vada">Idli, Vada & Appe</button>
+                <button class="filter-btn" data-category="utappa">Utappa Special</button>
+                <button class="filter-btn" data-category="dosa">Dosa Special</button>
+              </div>
+            </div>
+
+            <!-- Menu Cards Grid -->
+            <div class="menu-grid" id="menu-grid-container">
+              <!-- Dynamically populated via app.js -->
+            </div>
+          </div>
+
+          <!-- Order Summary Sidebar (Right) -->
+          <div class="order-sidebar">
+            <div class="sidebar-header">
+              <div class="header-title-container">
+                <h2>Current Order</h2>
+                <span id="cart-next-order-id" class="badge-next-order">#SF-1001</span>
+              </div>
+              <button id="clear-cart-btn" class="clear-btn text-btn">Clear All</button>
+            </div>
+
+            <!-- Customer Metadata -->
+            <div class="customer-info">
+              <div class="info-group">
+                <label for="customer-name">Customer Name</label>
+                <input type="text" id="customer-name" placeholder="Optional Name">
+              </div>
+              <div class="info-group">
+                <label for="table-no">Table / Token No.</label>
+                <input type="text" id="table-no" placeholder="e.g. Table 5 / Token 12">
+              </div>
+            </div>
+
+            <!-- Cart Items List -->
+            <div class="cart-items-wrapper" id="cart-items-container">
+              <!-- Dynamically populated via app.js -->
+              <div class="empty-cart-state">
+                <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-dasharray="4"
+                  stroke-width="1.5" fill="none">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <p>Cart is empty. Select items to add.</p>
+              </div>
+            </div>
+
+            <!-- Pricing Calculations & Payment -->
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">₹0</span>
+              </div>
+              <div class="summary-row total-row">
+                <span>Total Amount</span>
+                <span id="cart-total">₹0</span>
+              </div>
+
+              <!-- Payment Methods -->
+              <div class="payment-method-section">
+                <h3>Payment Mode</h3>
+                <div class="payment-grid">
+                  <label class="payment-option">
+                    <input type="radio" name="payment-method" value="UPI" checked>
+                    <span class="payment-card">
+                      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+                        fill="none">
+                        <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                      </svg>
+                      UPI (GPay)
+                    </span>
+                  </label>
+                  <label class="payment-option">
+                    <input type="radio" name="payment-method" value="Cash">
+                    <span class="payment-card">
+                      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+                        fill="none">
+                        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <path d="M6 12h.01M18 12h.01"></path>
+                      </svg>
+                      Cash
+                    </span>
+                  </label>
+                  <label class="payment-option">
+                    <input type="radio" name="payment-method" value="Card">
+                    <span class="payment-card">
+                      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+                        fill="none">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
+                      </svg>
+                      Card
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Place Order Button -->
+              <button id="place-order-btn" class="primary-btn checkout-btn" disabled>
+                <span>Place Order & Print</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 2. Active Orders Tracker (Status Tab) -->
+      <section id="status-section" class="app-section">
+        <div class="active-orders-wrapper">
+          <div class="active-orders-header-bar">
+            <div class="title-area">
+              <h2>Order Preparation Queue</h2>
+              <p>Real-time preparation tracking for Saavi's kitchen</p>
+            </div>
+            <div class="active-stats">
+              <span class="active-badge prep-status-badge">🍳 Preparing: <strong id="prep-count">0</strong></span>
+              <span class="active-badge ready-status-badge">🔔 Ready: <strong id="ready-count">0</strong></span>
+            </div>
+          </div>
+
+          <div class="active-orders-grid" id="active-orders-container">
+            <!-- Dynamically populated from JS -->
+            <div class="no-active-orders-state">
+              <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-dasharray="4"
+                stroke-width="1.5" fill="none">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <p>No active orders in preparation. Ready for new tickets!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Dashboard Section -->
+      <section id="dashboard-section" class="app-section">
+
+        <!-- Dashboard Top Stats -->
+        <div class="dashboard-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper revenue-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h12M6 8h12M6 13h3a4 4 0 0 0 0-8M6 13l8.5 8" />
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <p class="kpi-title">Total Revenue</p>
+              <h3 class="kpi-value" id="dash-total-revenue">₹0</h3>
+              <p class="kpi-trend positive" id="revenue-growth">Sales today</p>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper orders-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <p class="kpi-title">Total Orders</p>
+              <h3 class="kpi-value" id="dash-total-orders">0</h3>
+              <p class="kpi-trend neutral" id="orders-average">Active tickets</p>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon-wrapper ticket-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <p class="kpi-title">Average Order Value</p>
+              <h3 class="kpi-value" id="dash-avg-bill">₹0</h3>
+              <p class="kpi-trend" id="avg-items">₹ Per Ticket</p>
+            </div>
+          </div>
+
+          <div class="kpi-card payment-kpi">
+            <div class="kpi-info">
+              <p class="kpi-title">Payment Method Split</p>
+              <div class="payment-ratios">
+                <div class="ratio-bar">
+                  <div id="ratio-bar-upi" class="ratio-progress upi-color" style="width: 0%"></div>
+                  <div id="ratio-bar-cash" class="ratio-progress cash-color" style="width: 0%"></div>
+                  <div id="ratio-bar-card" class="ratio-progress card-color" style="width: 0%"></div>
+                </div>
+                <div class="ratio-legends">
+                  <span class="legend-item"><i class="legend-dot upi-color"></i> UPI: <strong
+                      id="ratio-val-upi">0%</strong></span>
+                  <span class="legend-item"><i class="legend-dot cash-color"></i> Cash: <strong
+                      id="ratio-val-cash">0%</strong></span>
+                  <span class="legend-item"><i class="legend-dot card-color"></i> Card: <strong
+                      id="ratio-val-card">0%</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Charts -->
+        <div class="dashboard-charts-row">
+          <div class="chart-container-card">
+            <div class="chart-header">
+              <h3>Top Selling Items</h3>
+              <p class="chart-subtitle">Itemized volume sorted by popularity</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="topItemsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-container-card">
+            <div class="chart-header">
+              <h3>Hourly Sales Volume</h3>
+              <p class="chart-subtitle">Revenue trend throughout the day</p>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="hourlySalesChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Order Log -->
+        <div class="order-log-card">
+          <div class="order-log-header">
+            <div class="log-title-area">
+              <h3>Order History Log</h3>
+              <p>Search, review, and manage today's sales tickets</p>
+            </div>
+
+            <div class="log-actions">
+              <div class="search-box inline-search">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="log-search-input" placeholder="Search by customer, token, items..." />
+              </div>
+
+              <button id="export-csv-btn" class="secondary-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export CSV
+              </button>
+
+              <button id="reset-day-btn" class="danger-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <polyline points="3 3 3 8 8 8"></polyline>
+                </svg>
+                Start New Day
+              </button>
+            </div>
+          </div>
+
+          <div class="order-table-wrapper">
+            <table class="order-table">
+              <thead>
+                <tr>
+                  <th>Order Details</th>
+                  <th>Customer Info</th>
+                  <th>Items Ordered</th>
+                  <th class="text-right">Total (₹)</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="order-log-table-body">
+                <!-- Dynamically populated via app.js -->
+              </tbody>
+            </table>
+
+            <div id="no-orders-state" class="empty-table-state hidden">
+              <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-dasharray="4"
+                stroke-width="1.5" fill="none">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <p>No orders matched your criteria / No orders entered yet.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Thermal Invoice Receipt Modal Overlay -->
+  <div id="receipt-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-actions-top">
+        <button id="modal-close-btn" class="close-modal-btn">&times;</button>
+      </div>
+
+      <!-- Actual Print Area -->
+      <div class="receipt-print-area" id="receipt-print-area">
+        <div class="thermal-receipt">
+          <div class="receipt-header">
+            <h2 class="receipt-brand">SAAVI'S FOOD</h2>
+             <p class="receipt-tagline">Saavi's Food • Dosa & Idli Special</p>
+            <p class="receipt-address">Chowpatty Street, Main Market</p>
+            <p class="receipt-contact">Ph: +91 9876543210</p>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-metadata">
+            <div class="meta-item"><strong>Date/Time:</strong> <span id="rec-datetime">22-06-2026 15:30</span></div>
+            <div class="meta-item"><strong>Invoice No:</strong> <span id="rec-invoice-no">#SF-1002</span></div>
+            <div class="meta-item"><strong>Cust Name:</strong> <span id="rec-customer">Rajesh Kumar</span></div>
+            <div class="meta-item"><strong>Table/Token:</strong> <span id="rec-table-token">Token 15</span></div>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <table class="receipt-items-table">
+            <thead>
+              <tr>
+                <th class="text-left">Item Name</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Price (₹)</th>
+                <th class="text-right">Total (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="rec-items-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-summary">
+            <div class="rec-summary-row">
+              <span>Subtotal</span>
+              <span id="rec-subtotal">₹150.00</span>
+            </div>
+            <div class="rec-summary-row highlight">
+              <span>Grand Total</span>
+              <span id="rec-grandtotal">₹150.00</span>
+            </div>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-footer">
+            <p><strong>Payment Mode:</strong> <span id="rec-payment">UPI</span></p>
+            <p class="receipt-greetings">Thank You! Visit Again 😊</p>
+            <p class="receipt-system">System powered by Saavi's Tech</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-buttons-bottom">
+        <button id="modal-print-btn" class="primary-btn flex-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print Invoice
+        </button>
+        <button id="modal-done-btn" class="secondary-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+
+</html>
